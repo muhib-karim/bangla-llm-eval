@@ -1,6 +1,20 @@
 <p align="center">
-  <img src=".github/assets/banner.png" alt="bangla-llm-eval: A small, reproducible Bangla evaluation of LLMs with a live leaderboard" width="100%">
+  <img src="docs/assets/brand/banner.png" alt="bangla-llm-eval: A small, reproducible Bangla evaluation of LLMs with a live leaderboard" width="100%">
 </p>
+
+<!-- vet-brand-kit:start -->
+<p align="center">
+  <img src="docs/assets/brand/logo.svg" alt="Bangla LLM Eval logo" width="60" height="60">
+</p>
+
+<p align="center">
+  <a href="https://muhib-karim.github.io/bangla-llm-eval/"><img src="docs/assets/brand/btn-site.svg" alt="Live Leaderboard"></a>
+  <a href="#quickstart"><img src="docs/assets/brand/btn-quickstart.svg" alt="Quickstart"></a>
+  <a href="#tasks"><img src="docs/assets/brand/btn-results.svg" alt="Results"></a>
+  <a href="SECURITY.md"><img src="docs/assets/brand/btn-security.svg" alt="Security"></a>
+</p>
+<!-- vet-brand-kit:end -->
+
 
 <p align="center">
   <a href="https://github.com/muhib-karim/bangla-llm-eval/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/muhib-karim/bangla-llm-eval"></a>
@@ -20,6 +34,13 @@ Every score in this README is recomputed in CI from the raw model outputs commit
 and a test fails if the results table below differs from the generated `results/table.md`.
 
 **Leaderboard:** https://muhib-karim.github.io/bangla-llm-eval/
+
+
+<!-- vet-poster:start -->
+<p align="center">
+  <img src="docs/assets/brand/poster.png" alt="Bangla LLM Eval architecture overview" width="100%">
+</p>
+<!-- vet-poster:end -->
 
 ## Quickstart
 
