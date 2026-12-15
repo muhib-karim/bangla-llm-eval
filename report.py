@@ -3,7 +3,9 @@
 import html
 import io
 import json
+import os
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +31,22 @@ COLS: list[tuple[str, str]] = [
     ("Median latency (s)", "latency_median_s"),
     ("Cost (USD)", "cost"),
 ]
+
+
+def _atomic_write_text(path: Path, content: str) -> None:
+    """Write UTF-8 text with LF endings atomically (temp file + fsync + os.replace)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+        tmp_path.replace(path)
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        raise
 
 
 def quality_sum(r: dict[str, Any]) -> float:
@@ -76,8 +94,7 @@ def main(
     for r in rs:
         md.append("| " + " | ".join([r["name"]] + [fmt(k, r.get(k)) for _, k in COLS[1:]]) + " |")
     table = table or ROOT / "results" / "table.md"
-    table.parent.mkdir(parents=True, exist_ok=True)
-    table.write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
+    _atomic_write_text(table, "\n".join(md) + "\n")
     head = "".join(f"<th>{html.escape(c)}</th>" for c, _ in COLS)
     body = "".join(
         "<tr><td>"
@@ -89,8 +106,7 @@ def main(
     )
     source = (template or ROOT / "site" / "template.html").read_text(encoding="utf-8")
     page = page or ROOT / "site" / "index.html"
-    page.parent.mkdir(parents=True, exist_ok=True)
-    page.write_text(source.replace("{{HEAD}}", head).replace("{{BODY}}", body), encoding="utf-8", newline="\n")
+    _atomic_write_text(page, source.replace("{{HEAD}}", head).replace("{{BODY}}", body))
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8")  # the table has a non-ASCII arrow; do not depend on the locale
     print("\n".join(md))

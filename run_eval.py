@@ -17,6 +17,7 @@ import asyncio
 import json
 import os
 import sys
+import tempfile
 import time
 from collections.abc import Awaitable, Callable, Iterable, Sequence
 from dataclasses import dataclass, field
@@ -76,9 +77,17 @@ def repair_tail(path: Path) -> str | None:
         fixed, action = (head + b"\n" if head else b""), "dropped a half-written last line"
     else:
         fixed, action = data + b"\n", "terminated the last line"
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_bytes(fixed)
-    tmp.replace(path)
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    tmp = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(fixed)
+            handle.flush()
+            os.fsync(handle.fileno())
+        tmp.replace(path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
     return action
 
 
@@ -233,7 +242,8 @@ def main(
     todo = [i for i in items if i["id"] not in done]
 
     async def go(sink: IO[str]) -> dict[str, int]:
-        async with httpx.AsyncClient(timeout=TIMEOUT_S, transport=transport) as client:
+        limits = httpx.Limits(max_connections=CONCURRENCY * 2, max_keepalive_connections=CONCURRENCY)
+        async with httpx.AsyncClient(timeout=TIMEOUT_S, limits=limits, transport=transport) as client:
             return await run(cfg, todo, sink, client, sleep)
 
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -14,6 +14,8 @@ bangla-llm-eval is a handful of small Python scripts around three committed data
 | `report.py` | Renders `results/table.md` and `site/index.html` (from `site/template.html`) from `summary.json`, deterministically. |
 | `tests/` | `test_score.py` (scorer and the frozen item-set check), `test_run_eval.py` (runner, offline), `test_report.py`, `test_build_items.py`, and `test_repo_consistency.py`, which pins the sha256 of `items.jsonl` and the committed runs, the published scores, and checks that rescoring reproduces `results/` and `site/index.html` byte for byte and that the README table is the generated one. |
 | `Makefile` | `make repro` (score + report), `make test` (pytest), `make lint` (ruff), `make typecheck` (mypy), `make audit` (pip-audit), `make check` (lint, types, tests, repro, and no change under `results/` or `site/`), `make run PROVIDER=... MODEL=... [OPTS=...]` (live run into `runs/$(MODEL).jsonl`). |
+| `rust/bleval_fast/` | Optional PyO3/maturin/Rayon Rust accelerator crate for NFC/nukta/ZWJ canonicalization, Bengali numerals, exact-parity chrF/chrF++/BLEU, and stratified bootstrap CIs (wired directly in `score.py` with `BLEVAL_PURE_PYTHON=1` fallback). |
+| `benchmarks/bench_rust_accel.py` | Reproducible Python-vs-Rust benchmark harness across large Bangla workloads with parity assertions. |
 | `pyproject.toml`, `requirements-dev.txt` | ruff, mypy and pytest configuration; pinned development tools. |
 
 ## Data flow

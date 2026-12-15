@@ -17,8 +17,10 @@ An existing output file with different content is left alone unless --force is g
 """
 
 import json
+import os
 import random
 import sys
+import tempfile
 from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
@@ -27,6 +29,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent
 SEED = 20261017
 BN = "০১২৩৪৫৬৭৮৯"
+TO_BN = str.maketrans("0123456789", BN)
 NLI_LABELS = ["contradiction", "entailment", "neutral"]
 BN_EN_PROMPT = "Translate this Bengali sentence into English. Reply with the translation only.\n\n"
 EN_BN_PROMPT = "Translate this English sentence into Bengali (Bangla script). Reply with the translation only.\n\n"
@@ -34,7 +37,7 @@ EN_BN_PROMPT = "Translate this English sentence into Bengali (Bangla script). Re
 
 def bn(n: int) -> str:
     """The number in Bengali digits (a minus sign is kept as is)."""
-    return "".join(BN[int(c)] if c.isdigit() else c for c in str(n))
+    return str(n).translate(TO_BN)
 
 
 def nli_prompt(premise: str, hypothesis: str) -> str:
@@ -134,7 +137,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     if out.exists() and out.read_text(encoding="utf-8") != text and not force:
         print(f"build_items.py: {out} exists with different content; not overwritten (use --force)", file=sys.stderr)
         return 1
-    out.write_text(text, encoding="utf-8", newline="\n")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=out.parent, prefix=f".{out.name}.", suffix=".tmp")
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        tmp_path.replace(out)
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        raise
     return 0
 
 

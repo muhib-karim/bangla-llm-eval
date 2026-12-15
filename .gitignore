@@ -7,3 +7,6 @@ __pycache__/
 runs/*.log
 runs/*.tmp
 run1.sh
+rust/*/target/
+*.so
+*.pyd

@@ -1,0 +1,27 @@
+[package]
+name = "bleval_fast"
+version = "0.1.0"
+edition = "2021"
+description = "Native Rust accelerator for bangla-llm-eval (Unicode NFC/ZWJ/nukta, numerals, chrF/chrF++/BLEU, stratified bootstrap CI)"
+license = "MIT"
+
+[lib]
+name = "bleval_fast"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+python = ["dep:pyo3"]
+extension-module = ["python", "pyo3/extension-module"]
+
+[dependencies]
+pyo3 = { version = "0.24", optional = true }
+rayon = "1.10"
+unicode-general-category = "1.1"
+unicode-normalization = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"

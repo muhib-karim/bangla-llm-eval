@@ -134,6 +134,46 @@ that ended in an error are tried again. Timeouts, connection errors and HTTP 408
 retried; other errors are recorded at once. The command exits non-zero if any item ended in an
 error, and each new row records the provider's stop reason.
 
+## Native Rust accelerator (`bleval_fast`)
+
+An optional PyO3/maturin/Rayon Rust accelerator crate lives in [`rust/bleval_fast/`](rust/bleval_fast/)
+and is wired transparently inside [`score.py`](score.py) with a 100% parity pure-Python fallback
+(force pure Python at any time with `BLEVAL_PURE_PYTHON=1`). Published v1.0.0 scores in
+`results/summary.json` and `results/table.md` match `sacrebleu==2.6.0` byte-for-byte in both modes.
+
+Accelerated primitives:
+- **Bangla Unicode NFC / nukta / ZWJ canonicalizer** (`canonicalize_bangla`, `canonicalize_bangla_batch`):
+  NFC normalization, Bengali nukta recomposition (`ড়`/`ঢ়`/`য়`), split vowel normalization (`ো`/`ৌ`),
+  and virama-aware (`্`) ZWJ/ZWNJ deduplication & stray-joiner stripping across CPU cores.
+- **Bengali-ASCII numeral converter, extractor & script share** (`bn_to_ascii`, `ascii_to_bn`,
+  `extract_numerals`, `bengali_script_share_batch`): Bengali digits `০-৯` only (never Devanagari)
+  and exact `L*` Unicode General Category parity with Python `str.isalpha()`.
+- **Corpus `chrF` / `chrF++` / `BLEU-4` & canonical exact match** (`chrf_corpus_score`,
+  `bleu_corpus_score`, `exact_match_batch`): zero-allocation borrowed n-gram counting with Rayon
+  reduction, matching `sacrebleu==2.6.0` `CHRF(word_order=2)` to 0.00 diff on every committed run.
+- **Deterministic stratified bootstrap CI engine** (`stratified_bootstrap_ci`): Rayon-parallel
+  SplitMix64 resampling preserving per-task stratum sizes with bit-for-bit Python parity.
+
+```bash
+pip install maturin
+maturin build --release -m rust/bleval_fast/Cargo.toml
+pip install rust/bleval_fast/target/wheels/bleval_fast-*.whl
+python benchmarks/bench_rust_accel.py
+```
+
+Measured on 8 vCPU Linux (Python 3.13, `rustc 1.100.1`, median of 5 runs via
+[`benchmarks/bench_rust_accel.py`](benchmarks/bench_rust_accel.py), parity-asserted on every row):
+
+| Workload | Before (Python) | After (`bleval_fast` Rust) | Speedup |
+|---|---:|---:|---:|
+| Stratified bootstrap 95% CI (1,000 items × 5,000) | 2611.82 ms | 3.77 ms | **693.0x** |
+| Corpus chrF++ (word_order=2, 2,000 pairs vs `sacrebleu`) | 672.07 ms | 10.65 ms | **63.1x** |
+| Canonical exact-match batch (20,000 Bangla pairs) | 1934.38 ms | 43.54 ms | **44.4x** |
+| Bengali script share (20,000 Bangla outputs) | 286.68 ms | 7.04 ms | **40.7x** |
+| Corpus BLEU-4 (2,000 sentence pairs) | 144.70 ms | 4.32 ms | **33.5x** |
+| Bengali numeral extract + ASCII normalize (25,000 texts) | 260.24 ms | 11.79 ms | **22.1x** |
+| Bangla NFC/nukta/ZWJ canonicalize (10,000 sentences) | 392.77 ms | 21.24 ms | **18.5x** |
+
 ## Architecture
 
 Four small scripts around three committed data sets (items, raw outputs, scores). Scoring and the
@@ -174,7 +214,7 @@ files are not redistributed; the `build_items.py` docstring describes the input 
 
 ## Tech stack
 
-- **Scoring:** Python, chrF++ (sacrebleu), accuracy for NLI and numerals
+- **Scoring:** Python + optional Rust `bleval_fast` (PyO3/Rayon) accelerator, chrF++ (exact sacrebleu 2.6.0 parity), BLEU-4, stratified bootstrap CI, accuracy for NLI and numerals
 - **Data:** FLORES-200, Bengali XNLI and generated numeral items, frozen in `items.jsonl`
 - **Runner:** any OpenAI- or Anthropic-compatible endpoint
 - **Publishing:** CI recomputes every score; the leaderboard is on GitHub Pages
