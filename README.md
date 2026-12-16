@@ -27,6 +27,10 @@
 [![Leaderboard](https://img.shields.io/badge/leaderboard-live-2dd4bf)](https://muhib-karim.github.io/bangla-llm-eval/)
 [![License: MIT (code)](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
 [![Cite](https://img.shields.io/badge/cite-CITATION.cff-8a63d2)](CITATION.cff)
+[![GitHub Stars](https://img.shields.io/github/stars/muhib-karim/bangla-llm-eval?style=for-the-badge&color=FBBF24&label=Stars)](https://github.com/muhib-karim/bangla-llm-eval/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/muhib-karim/bangla-llm-eval?style=for-the-badge&color=38BDF8&label=Forks)](https://github.com/muhib-karim/bangla-llm-eval/network/members)
+[![License: MIT](https://img.shields.io/github/license/muhib-karim/bangla-llm-eval?style=for-the-badge&color=A78BFA&label=License)](LICENSE)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=071222&labelColor=0B192E)](https://buymeacoffee.com/muhib.karim)
 
 A small, fixed and reproducible evaluation of large language models on Bangla (Bengali):
 translation in both directions, natural-language inference, and Bengali-digit numerals.
@@ -243,3 +247,14 @@ and the datasets and metric it builds on:
 - Bhattacharjee et al. (2022). *BanglaBERT: Language Model Pretraining and Benchmarks for Low-Resource Language Understanding Evaluation in Bangla.* Findings of NAACL. (Bengali XNLI)
 - Popović, M. (2017). *chrF++: words helping character n-grams.* WMT.
 - Post, M. (2018). *A Call for Clarity in Reporting BLEU Scores.* WMT. (sacrebleu)
+
+## Support
+
+<p align="center">
+  If <strong>bangla-llm-eval</strong> saves you time, consider supporting ongoing development:
+</p>
+<p align="center">
+  <a href="https://buymeacoffee.com/muhib.karim" target="_blank" rel="noopener noreferrer">
+    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48">
+  </a>
+</p>
