@@ -95,11 +95,11 @@ def main(
         md.append("| " + " | ".join([r["name"]] + [fmt(k, r.get(k)) for _, k in COLS[1:]]) + " |")
     table = table or ROOT / "results" / "table.md"
     _atomic_write_text(table, "\n".join(md) + "\n")
-    head = "".join(f"<th>{html.escape(c)}</th>" for c, _ in COLS)
+    head = "".join(f'<th scope="col">{html.escape(c)}</th>' for c, _ in COLS)
     body = "".join(
-        "<tr><td>"
+        '<tr><th scope="row">'
         + html.escape(r["name"])
-        + "</td>"
+        + "</th>"
         + "".join(f"<td>{fmt(k, r.get(k))}</td>" for _, k in COLS[1:])
         + "</tr>"
         for r in rs

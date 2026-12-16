@@ -1,6 +1,12 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>bangla-llm-eval leaderboard</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf8f3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111315">
+<title>bangla-llm-eval · Bengali LLM leaderboard</title>
 <meta name="description" content="A small, reproducible Bangla (Bengali) evaluation of large language models: translation both ways, natural-language inference and Bengali-digit numerals, with raw outputs and a live leaderboard.">
 <link rel="canonical" href="https://muhib-karim.github.io/bangla-llm-eval/">
 <meta property="og:type" content="website">
@@ -13,21 +19,297 @@
 <meta name="twitter:title" content="bangla-llm-eval leaderboard">
 <meta name="twitter:description" content="A small, reproducible Bangla (Bengali) evaluation of large language models: translation both ways, natural-language inference and Bengali-digit numerals, with raw outputs and a live leaderboard.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/muhib-karim/bangla-llm-eval/main/.github/assets/banner.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <style>
-body{font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#0b1020;color:#e6e9f2}
-main{max-width:980px;margin:0 auto;padding:40px 20px}
-h1{font-size:28px;margin:0 0 6px}p{color:#aab3c8}
-table{width:100%;border-collapse:collapse;margin:24px 0;font-variant-numeric:tabular-nums}
-th,td{padding:10px 12px;border-bottom:1px solid #222a40;text-align:right}th:first-child,td:first-child{text-align:left}
-th{color:#8fd3c7;font-weight:600;font-size:14px}tr:hover td{background:#121a30}
-.scroll{overflow-x:auto;margin:24px 0}.scroll table{margin:0}
-a{color:#8fd3c7}code{background:#151d33;padding:1px 5px;border-radius:4px}
-</style></head><body><main>
-<h1>bangla-llm-eval</h1>
-<p>A small, fixed, reproducible Bangla (Bengali) evaluation of large language models: translation both ways, natural-language inference, and Bengali-digit numerals. 270 items, one live run per model on 2026-10-17. Every number below is recomputed in CI from the committed raw model outputs.</p>
-<div class="scroll" role="region" aria-label="Leaderboard" tabindex="0"><table><thead><tr>{{HEAD}}</tr></thead><tbody>{{BODY}}</tbody></table></div>
-<p>chrF++ is corpus-level (sacrebleu, word order 2) on 60 FLORES-200 devtest sentences per direction. NLI accuracy is on 90 balanced items from the Bengali XNLI test split. Numerals is exact match on 60 items (30 arithmetic in Bengali digits, 30 Bengali-to-ASCII digit transcriptions). Cost is at list prices from the token counts the providers returned. Rows are ordered by the sum of the four quality scores.</p>
-<p>Limits: one run per model, small per-task samples (differences of a few points are within noise), and FLORES-200 is public, so contamination cannot be ruled out. Details, raw outputs and the one-command repro are in the <a href="https://github.com/muhib-karim/bangla-llm-eval">repository</a>.</p>
-<p>Scoring engine: deterministic pure-Python reference with an optional Rust <code>bleval_fast</code> (PyO3/Rayon) accelerator delivering 18.5&times;&ndash;693.0&times; speedups (63.1&times; on corpus chrF++ with 0.00 diff vs <code>sacrebleu==2.6.0</code>) and 100% parity fallback via <code>BLEVAL_PURE_PYTHON=1</code>.</p>
-<p style="margin-top:24px"><a href="https://buymeacoffee.com/muhib.karim" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;background:#FFDD00;color:#0B1320;font-weight:700;padding:8px 14px;border-radius:8px;text-decoration:none;font-size:13px;line-height:1.2;border:1px solid #E5C100"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg><span>Buy Me a Coffee</span></a></p>
-</main></body></html>
+:root {
+  --paper: #faf8f3;
+  --surface: #ffffff;
+  --sunken: #f2efe7;
+  --ink: #151412;
+  --ink-2: #545049;
+  --ink-3: #6c675e;
+  --rule: #d9d4c7;
+  --rule-strong: #151412;
+  --accent: #1b4079;
+  --accent-soft: #e9eff8;
+  --signal: #99261d;
+  --serif: "Source Serif 4", Georgia, "Noto Sans Bengali", serif;
+  --sans: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bn: "Noto Sans Bengali", "Bangla Sangam MN", "Vrinda", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #111315;
+    --surface: #171a1d;
+    --sunken: #0c0d0f;
+    --ink: #eeebe4;
+    --ink-2: #aeb4bc;
+    --ink-3: #838b96;
+    --rule: #2b3038;
+    --rule-strong: #eeebe4;
+    --accent: #7ea9ec;
+    --accent-soft: #182436;
+    --signal: #e5887d;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.62 var(--sans);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--ink); color: var(--paper); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus {
+  position: fixed; left: 16px; top: 12px; z-index: 20;
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--rule-strong); padding: 8px 12px; border-radius: 4px;
+}
+
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px); }
+
+/* masthead */
+.mast { padding: 36px 0 24px; border-bottom: 1px solid var(--rule); }
+.eyebrow {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px;
+  margin: 0 0 12px; font: 500 12px/1.4 var(--mono); color: var(--ink-2);
+}
+.eyebrow a { color: var(--accent); text-decoration: none; }
+.eyebrow a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mast-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+h1 {
+  margin: 0;
+  font: 600 clamp(1.85rem, 3.2vw, 2.5rem)/1.12 var(--serif);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.bn-title {
+  font: 500 1.0625rem/1.6 var(--bn);
+  color: var(--ink-2);
+  letter-spacing: 0;
+}
+.lede {
+  margin: 14px 0 0; max-width: 70ch;
+  color: var(--ink-2); font-size: 1rem;
+}
+
+.facts {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 24px 0 0; padding: 0;
+  border: 1px solid var(--rule); border-radius: 4px; background: var(--surface);
+}
+.facts div { padding: 12px 14px; border-right: 1px solid var(--rule); }
+.facts div:last-child { border-right: 0; }
+.facts dt { margin: 0 0 4px; font: 500 12px/1.3 var(--mono); color: var(--ink-2); }
+.facts dd { margin: 0; font: 500 15px/1.35 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+
+main { padding: 32px 0 48px; }
+section { margin-top: 40px; }
+section:first-child { margin-top: 0; }
+h2 {
+  margin: 0 0 12px;
+  font: 600 1.3125rem/1.25 var(--serif);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+p { margin: 0 0 12px; max-width: 74ch; color: var(--ink-2); }
+a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { color: var(--ink); }
+code {
+  font: 500 0.88em/1.35 var(--mono);
+  color: var(--ink);
+}
+p code { white-space: nowrap; }
+
+/* leaderboard table */
+.scroll {
+  overflow-x: auto;
+  margin: 16px 0 14px;
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--surface);
+}
+table {
+  width: 100%; border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+caption {
+  caption-side: top; text-align: left;
+  padding: 10px 14px;
+  font: 400 0.8125rem/1.4 var(--sans);
+  color: var(--ink-2);
+  position: sticky; left: 0;
+  max-width: calc(100vw - 2rem - 2px);
+  white-space: normal;
+}
+th, td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  white-space: nowrap;
+}
+thead th {
+  background: var(--sunken);
+  color: var(--ink);
+  font: 600 0.75rem/1.35 var(--mono);
+  border-top: 1px solid var(--rule);
+}
+th:first-child, td:first-child { text-align: left; }
+tbody th[scope="row"] { font-weight: 600; color: var(--ink); }
+tbody td { font: 400 0.875rem/1.4 var(--mono); color: var(--ink); }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover th, tbody tr:hover td { background: var(--accent-soft); }
+
+.caption-note { font-size: 0.875rem; color: var(--ink-2); }
+
+/* Bengali script specimen grid */
+.specimens {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px; margin-top: 16px;
+}
+.specimen {
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--surface);
+  display: grid; gap: 8px; align-content: start;
+}
+.spec-meta { font: 500 12px/1.35 var(--mono); color: var(--ink-2); margin: 0; }
+.spec-bn {
+  margin: 0;
+  font: 500 1.0625rem/1.72 var(--bn);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.spec-out {
+  margin: 0; padding: 8px 10px;
+  background: var(--sunken); border: 1px solid var(--rule); border-radius: 3px;
+  font: 400 0.8125rem/1.5 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink);
+}
+.spec-out .fail { color: var(--signal); font-weight: 500; }
+
+/* methodology & limits */
+.two-col {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 32px; padding-top: 24px; border-top: 1px solid var(--rule);
+}
+.note-box {
+  padding: 14px 16px;
+  border: 1px solid var(--rule); border-left: 3px solid var(--accent);
+  border-radius: 4px; background: var(--surface);
+}
+.note-box p:last-child { margin-bottom: 0; }
+
+/* footer */
+.foot {
+  padding: 24px 0 40px;
+  border-top: 1px solid var(--rule);
+  font: 400 0.8125rem/1.5 var(--mono);
+  color: var(--ink-2);
+}
+.foot-in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+.foot p { margin: 0; font-size: inherit; color: inherit; max-width: none; }
+
+@media (max-width: 780px) {
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts div:nth-child(2) { border-right: 0; }
+  .facts div:nth-child(-n+2) { border-bottom: 1px solid var(--rule); }
+  .specimens { grid-template-columns: minmax(0, 1fr); }
+  .two-col { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  th, td { padding: 9px 10px; font-size: 0.8125rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#leaderboard">Skip to leaderboard</a>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="eyebrow">
+      <span>Reproducible Bangla evaluation · Run 2026-10-17</span>
+      <a href="https://github.com/muhib-karim/bangla-llm-eval">github.com/muhib-karim/bangla-llm-eval</a>
+    </div>
+    <div class="mast-title">
+      <h1>bangla-llm-eval</h1>
+      <span class="bn-title" lang="bn">বাংলা ভাষায় বৃহৎ ভাষা মডেলের মূল্যায়ন</span>
+    </div>
+    <p class="lede">A small, fixed, reproducible evaluation of large language models on Bangla (Bengali): bidirectional translation, natural-language inference, and Bengali-digit numerals across 270 frozen items. Every number below is recomputed in CI from the committed raw model outputs.</p>
+    <dl class="facts">
+      <div><dt>Items</dt><dd>270 frozen</dd></div>
+      <div><dt>Tasks</dt><dd>4 suites</dd></div>
+      <div><dt>Metric</dt><dd>sacrebleu 2.6.0</dd></div>
+      <div><dt>Engine</dt><dd>bleval_fast + Python</dd></div>
+    </dl>
+  </div>
+</header>
+
+<main id="leaderboard" class="wrap">
+  <section aria-labelledby="lb-heading">
+    <h2 id="lb-heading">Leaderboard</h2>
+    <div class="scroll" role="region" aria-label="Leaderboard" tabindex="0">
+      <table>
+        <caption>Ordered by the sum of the four quality scores across 270 items (one live run per model on 2026-10-17).</caption>
+        <thead><tr>{{HEAD}}</tr></thead>
+        <tbody>{{BODY}}</tbody>
+      </table>
+    </div>
+    <p class="caption-note">chrF++ is corpus-level (<code>sacrebleu</code>, word order 2) on 60 FLORES-200 devtest sentences per direction. NLI accuracy is on 90 balanced items from the Bengali XNLI test split. Numerals is exact match on 60 items (30 arithmetic in Bengali digits, 30 Bengali-to-ASCII digit transcriptions). Cost is at list prices from the token counts the providers returned.</p>
+  </section>
+
+  <section aria-labelledby="specimen-heading">
+    <h2 id="specimen-heading">Script &amp; numeral specimens</h2>
+    <p>Sample prompts and reference behaviour from the frozen item set (<code lang="en">items.jsonl</code>), rendered in <code>Noto Sans Bengali</code> alongside tabular ASCII outputs.</p>
+    <div class="specimens">
+      <article class="specimen">
+        <p class="spec-meta">num-read-7 · Bengali → ASCII digits</p>
+        <p class="spec-bn" lang="bn">সংখ্যা: ৭৩৩৯৭৮৯</p>
+        <p class="spec-out">ref: 7339789 · <span class="fail">Haiku 4.5: 733978</span></p>
+      </article>
+      <article class="specimen">
+        <p class="spec-meta">num-arith-6 · Bengali arithmetic</p>
+        <p class="spec-bn" lang="bn">৭৪৮৭ + ৫৪২ = ৮০২৯</p>
+        <p class="spec-out">strict: Bengali digits ০-৯ required</p>
+      </article>
+      <article class="specimen">
+        <p class="spec-meta">mt-en-bn-982 · FLORES-200 devtest</p>
+        <p class="spec-bn" lang="bn">প্রাক-আধুনিক যুগের পর্যবেক্ষণাগারগুলি সাধারণত আজ অচল।</p>
+        <p class="spec-out">98.9%–100% Bengali script share across models</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="two-col" aria-labelledby="notes-heading">
+    <div>
+      <h2 id="notes-heading">Limits &amp; reproducibility</h2>
+      <p>One run per model and small per-task samples mean differences of a few points are within noise; FLORES-200 is public, so contamination cannot be ruled out. Details, raw outputs and the one-command repro (<code>make repro</code>) are in the <a href="https://github.com/muhib-karim/bangla-llm-eval">repository</a>.</p>
+    </div>
+    <div class="note-box">
+      <h2>Scoring engine</h2>
+      <p>Deterministic pure-Python reference with an optional Rust <code>bleval_fast</code> (PyO3/Rayon) accelerator delivering 18.5&times;&ndash;693.0&times; speedups (63.1&times; on corpus chrF++ with 0.00 diff vs <code>sacrebleu==2.6.0</code>) and 100% parity fallback via <code>BLEVAL_PURE_PYTHON=1</code>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>bangla-llm-eval · MIT licence · frozen seed 20261017</p>
+    <p><a href="https://github.com/muhib-karim/bangla-llm-eval">GitHub</a> · <a href="https://muhibkarim.me/">muhibkarim.me</a> · <a href="https://buymeacoffee.com/muhib.karim">Buy Me a Coffee</a></p>
+  </div>
+</footer>
+</body>
+</html>
