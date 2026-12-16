@@ -18,6 +18,33 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt && make repro
+      - name: Add project badges and downloads bar on Pages deploy
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("site/index.html")
+          html = p.read_text(encoding="utf-8")
+          bar = (
+              '<!-- REPO_BADGES_BAR:START -->\n'
+              '<div class="repo-badges-bar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:20px auto 8px;max-width:960px;">\n'
+              '  <a href="https://github.com/muhib-karim/bangla-llm-eval/releases"><img src="https://img.shields.io/github/downloads/muhib-karim/bangla-llm-eval/total?style=for-the-badge&amp;color=22C55E&amp;label=Total%20Downloads" alt="Total Downloads" style="height:26px;"></a>\n'
+              '  <a href="https://github.com/muhib-karim/bangla-llm-eval/releases/latest"><img src="https://img.shields.io/github/v/release/muhib-karim/bangla-llm-eval?style=for-the-badge&amp;color=F6B13E&amp;label=Latest%20Release" alt="Latest Release" style="height:26px;"></a>\n'
+              '  <a href="https://github.com/muhib-karim/bangla-llm-eval/stargazers"><img src="https://img.shields.io/github/stars/muhib-karim/bangla-llm-eval?style=for-the-badge&amp;color=FBBF24&amp;label=Stars" alt="GitHub Stars" style="height:26px;"></a>\n'
+              '  <a href="https://github.com/muhib-karim/bangla-llm-eval/network/members"><img src="https://img.shields.io/github/forks/muhib-karim/bangla-llm-eval?style=for-the-badge&amp;color=38BDF8&amp;label=Forks" alt="GitHub Forks" style="height:26px;"></a>\n'
+              '  <a href="https://github.com/muhib-karim/bangla-llm-eval/blob/main/LICENSE"><img src="https://img.shields.io/github/license/muhib-karim/bangla-llm-eval?style=for-the-badge&amp;color=A78BFA&amp;label=License" alt="License" style="height:26px;"></a>\n'
+              '  <a href="https://buymeacoffee.com/muhib.karim"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&amp;logo=buy-me-a-coffee&amp;logoColor=000000" alt="Buy Me a Coffee" style="height:26px;"></a>\n'
+              '</div>\n'
+              '<!-- REPO_BADGES_BAR:END -->'
+          )
+          if "REPO_BADGES_BAR" not in html:
+              if "</main>" in html:
+                  html = html.replace("</main>", bar + "\n</main>", 1)
+              elif "</body>" in html:
+                  html = html.replace("</body>", bar + "\n</body>", 1)
+              else:
+                  html += "\n" + bar + "\n"
+              p.write_text(html, encoding="utf-8")
+          PY
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
