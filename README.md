@@ -27,6 +27,7 @@
 [![Leaderboard](https://img.shields.io/badge/leaderboard-live-2dd4bf)](https://muhib-karim.github.io/bangla-llm-eval/)
 [![License: MIT (code)](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
 [![Cite](https://img.shields.io/badge/cite-CITATION.cff-8a63d2)](CITATION.cff)
+[![Total Downloads](https://img.shields.io/github/downloads/muhib-karim/bangla-llm-eval/total?style=for-the-badge&color=22C55E&label=Total%20Downloads)](https://github.com/muhib-karim/bangla-llm-eval/releases)
 [![GitHub Stars](https://img.shields.io/github/stars/muhib-karim/bangla-llm-eval?style=for-the-badge&color=FBBF24&label=Stars)](https://github.com/muhib-karim/bangla-llm-eval/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/muhib-karim/bangla-llm-eval?style=for-the-badge&color=38BDF8&label=Forks)](https://github.com/muhib-karim/bangla-llm-eval/network/members)
 [![License: MIT](https://img.shields.io/github/license/muhib-karim/bangla-llm-eval?style=for-the-badge&color=A78BFA&label=License)](LICENSE)
